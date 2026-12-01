@@ -135,7 +135,7 @@ Option 2, in the admin UI:
 ### Activation key properties
 
 - Offline validation: no internet connection is necessary
-- Perpetual licenses: keys do not expire
+- Expiry date: a key can have one, and it stops working on that date
 - Transferable: you can move a key between deployments
 
 ## Get your trial key

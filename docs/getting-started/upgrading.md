@@ -10,12 +10,47 @@ Every Anaphora image carries `anaphora-upgrade.sh`, a script that upgrades a Doc
 It tests the new version on a copy of your database before it changes anything, and it can roll back.
 
 :::info Why a script?
-A new version can change the database (a migration). The previous version refuses to start on a database that a newer
-version changed. So a rollback needs the database from before the upgrade. The script keeps that copy for you.
+A new version can change the database (a migration). Anaphora 0.9.5 and later refuse to start on a database that a
+newer version changed. Earlier versions do not. Version 0.9.3, for example, starts on such a database and looks healthy.
+It shows no jobs, and the Runs page fails. So a rollback needs the database from
+before the upgrade. The script keeps that copy for you.
 
-The previous version stops with the error "Database schema is ahead of application code". Update to the newer version, or
+A version that refuses stops with the error "Database schema is ahead of application code". Update to the newer version, or
 restore the copy from before the upgrade (`storage/backups/`, or `anaphora-upgrade.sh rollback <backup dir>`).
 :::
+
+## Before you start
+
+- **Back up every database file.** If you copy the database yourself, copy all files named `authfish.sqlite*` from
+  `storage/`: `authfish.sqlite`, `authfish.sqlite-wal` and `authfish.sqlite-shm`. The recent data can sit in the `-wal`
+  file, and the main file can be only a few KB. A copy of `authfish.sqlite` alone can lose that data. See
+  [Move the files](../administration/backup.md#move-the-files). The script copies `storage/` without `storage/backups/` for you.
+- **Check the expiry date of your activation key.** See [the key needs an expiry date](#the-key-needs-an-expiry-date).
+- **Do you come from 0.9 to 0.15, with nginx in front?** Read
+  [Upgrade from 0.9 to 0.15 behind nginx](./upgrading-from-0-9.md) first.
+
+## The key needs an expiry date
+
+Versions after 0.20.1 accept an activation key only when the key has an expiry date. With a key that has none,
+Anaphora starts, but on the Free edition. Do not rely on the upgrade script to warn you: check the key yourself before
+you upgrade.
+
+On Free, an install that never ran PRO or Enterprise gives every local user the System role, and directory users (LDAP)
+cannot sign in. An install that ran PRO or Enterprise lets only its administrators in, and signs the other users out.
+
+Print the expiry date of the key in `.env`:
+
+```bash
+ACTIVATION_KEY="$(grep '^ACTIVATION_KEY=' .env | cut -d= -f2-)" python3 -c 'import os,json,base64,datetime
+k=os.environ.get("ACTIVATION_KEY","").split(".")
+e=json.loads(base64.urlsafe_b64decode(k[1]+"="*(-len(k[1])%4))).get("exp") if len(k)>1 else None
+print(datetime.datetime.fromtimestamp(e,datetime.timezone.utc).date() if e else "no expiry date")'
+```
+
+The command prints a date, or `no expiry date`. It also prints `no expiry date` when `.env` has no `ACTIVATION_KEY` line:
+then check the key where you set it (the Settings page, or a file). If there is no expiry date, ask ReadonlyREST for a
+new key, and set it in `ACTIVATION_KEY` in `.env`, before you upgrade. To fix an install that already runs on Free, set
+the new key in `ACTIVATION_KEY` and restart.
 
 ## Requirements
 
@@ -74,6 +109,12 @@ docker run --rm --entrypoint cat beshultd/anaphora:<version> /usr/local/bin/anap
    ```bash
    bash anaphora-upgrade.sh rollback anaphora-backups/20260924-071500
    ```
+
+   :::warning Never roll back by changing the image tag
+   If you only change `ANAPHORA_TAG` or the `image:` line back to the old version, an old version that does not refuse
+   the new database starts on it (see the box at the top). Always use `rollback`: it puts back the database from before
+   the upgrade.
+   :::
 
 Every docker command is printed before it runs, and the whole session goes to a log file.
 

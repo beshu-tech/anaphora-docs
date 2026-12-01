@@ -135,7 +135,8 @@ Option 2, in the admin UI:
 ### Activation key properties
 
 - Offline validation: no internet connection is necessary
-- Perpetual licenses: keys do not expire
+- Expiry date: a key stops working on its expiry date. Versions after 0.20.1 accept only a key that has one. Check
+  yours before you upgrade. See [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date)
 - Transferable: you can move a key between deployments
 
 ## Get your trial key
