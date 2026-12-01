@@ -187,8 +187,8 @@ docker run --rm \
 
 ```bash
 docker run --rm \
-  -v anaphora-content:/content \
-  -v anaphora-storage:/storage \
+  -v anaphora-content:/data/content \
+  -v anaphora-storage:/data/storage \
   -v $(pwd):/backup \
   alpine tar xzf /backup/anaphora-backup.tar.gz -C /
 ```

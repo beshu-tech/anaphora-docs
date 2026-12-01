@@ -18,9 +18,9 @@ The upgrade script does not read your nginx file. The nginx settings below are t
    On 0.9.3 the main file can be about 4 KB, and the data sits in `authfish.sqlite-wal`. See
    [Move the files](../administration/backup.md#move-the-files).
 2. **Check the expiry date of your activation key.** See [the key needs an expiry date](#the-key-needs-an-expiry-date).
-1. **Put the key in `.env`.** Set `ACTIVATION_KEY` in `.env`. A key file that you mounted in the container in an
-   old version, for example `./ACTIVATION_KEY.txt` on `/usr/src/app/node_modules/@beshu-tech/ACTIVATION_KEY.txt`, is
-   not read by current versions. Anaphora then starts without error, but on the Free edition.
+1. **Put the key in `.env`.** Set `ACTIVATION_KEY` in `.env`, and do not mount a key file. After an upgrade, a key file
+   that you mounted in an old version can stop being read. Anaphora then starts without error, but on the Free
+   edition. When both exist, `.env` wins.
 1. **Change your `docker-compose.yaml`.** Set `image: beshultd/anaphora:${ANAPHORA_TAG}` and put
    `ANAPHORA_TAG` in `.env` (see [Requirements](./upgrading.md#requirements)). Remove the line `version:` (Compose
    prints a warning for it). Remove a `3001:3001` mapping: from 0.19.0 nothing outside the container can reach port 3001.
@@ -117,7 +117,7 @@ shows none of your jobs, the Runs page fails with an error, and what it writes c
 
 ## The key needs an expiry date
 
-A new version of Anaphora accepts an activation key only when the key has an expiry date. With a key that has none,
+Versions after 0.20.1 accept an activation key only when the key has an expiry date. With a key that has none,
 Anaphora starts, but on the Free edition. Directory users (LDAP) cannot sign in, and every local user gets the System
 role. The upgrade script does not warn you.
 
