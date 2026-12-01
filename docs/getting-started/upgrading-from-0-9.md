@@ -17,7 +17,7 @@ The upgrade script does not read your nginx file. The nginx settings below are t
 1. **Back up all database files.** Copy every file named `authfish.sqlite*` from `storage/`, not only `authfish.sqlite`.
    On 0.9.3 the main file can be about 4 KB, and the data sits in `authfish.sqlite-wal`. See
    [Move the files](../administration/backup.md#move-the-files).
-2. **Check the expiry date of your activation key.** See [the key needs an expiry date](#the-key-needs-an-expiry-date).
+2. **Check the expiry date of your activation key.** See [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date).
 1. **Put the key in `.env`.** Set `ACTIVATION_KEY` in `.env`, and do not mount a key file. After an upgrade, a key file
    that you mounted in an old version can stop being read. Anaphora then starts without error, but on the Free
    edition. When both exist, `.env` wins.
@@ -26,7 +26,7 @@ The upgrade script does not read your nginx file. The nginx settings below are t
    prints a warning for it). Remove a `3001:3001` mapping: from 0.19.0 nothing outside the container can reach port 3001.
 1. **Aim nginx at port 3000.** Port 3000 is the one that serves the sign-in and the pages. See
    [Port 3001 is closed to other hosts](./installation.md#port-3001-is-closed-to-other-hosts).
-1. **Set `AF_TRUSTED_PROXIES`** to the address of nginx, or the range of your Compose network. Without it, one
+1. **Set `AF_TRUSTED_PROXIES`** to the address of nginx. Without it, one
    user who types a wrong password 10 times locks that user name for everyone. See
    [Failed sign-in limits](./installation.md#failed-sign-in-limits).
 1. **Change the nginx file** as in the next section. Do not reload nginx yet.
@@ -97,7 +97,7 @@ an editor replaces it. Recreate the container to make sure that it reads the new
 4. Test. Sign in with a local user and with a directory user (LDAP). Open **Runs** and an old report. Press **Run now**.
    Read the first lines of the log: `docker compose logs anaphora`.
    If the log says that the activation key was rejected, or that Anaphora defaults to Free, see
-   [the key needs an expiry date](#the-key-needs-an-expiry-date).
+   [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date).
 
 The log of the first start has warnings that are normal for an old install: Anaphora replaced the placeholder session
 secret (everyone signs in again), some users have the old password hash, and SAML and OIDC stay off because they hold
@@ -114,23 +114,3 @@ bash anaphora-upgrade.sh rollback ./anaphora-backups/<date> --yes
 **Never go back by changing the image tag only.** Version 0.9.3 starts on the upgraded database and looks healthy. It
 shows none of your jobs, the Runs page fails with an error, and what it writes can damage the new database. See
 [Why a script?](./upgrading.md).
-
-## The key needs an expiry date
-
-Versions after 0.20.1 accept an activation key only when the key has an expiry date. With a key that has none,
-Anaphora starts, but on the Free edition. Directory users (LDAP) cannot sign in, and every local user gets the System
-role. The upgrade script does not warn you.
-
-Before you upgrade, print the expiry date of the key in `.env`:
-
-```bash
-python3 -c 'import sys,json,base64,datetime
-p=sys.argv[1].split(".")[1]
-e=json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4))).get("exp")
-print(datetime.datetime.fromtimestamp(e,datetime.timezone.utc).date() if e else "no expiry date")' \
-  "$(grep '^ACTIVATION_KEY=' .env | cut -d= -f2-)"
-```
-
-The command prints a date, or `no expiry date`. In the second case, ask ReadonlyREST for a new key, and set it in
-`ACTIVATION_KEY` in `.env`, before you upgrade. To fix an install that already runs on Free, set the new key in
-`ACTIVATION_KEY` and restart.

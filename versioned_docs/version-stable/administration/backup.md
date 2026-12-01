@@ -173,12 +173,14 @@ newest copies. See [Upgrading](../getting-started/upgrading.md#automatic-databas
 If you mount host folders, as in the [Docker Compose](../getting-started/installation.md#docker-compose) example, back
 up the `storage/` and `content/` folders. Copy all of `storage/`. Do not copy only `authfish.sqlite`: the recent data
 can sit in `authfish.sqlite-wal`, and the main file can be only a few KB. Stop Anaphora before you copy. For named
-Docker volumes, back up the data volume:
+Docker volumes, back up the data volume. Replace `<content-volume>` and `<storage-volume>` with the names that
+`docker volume ls` shows for your install. A name that does not exist makes Docker create an empty volume, and the
+backup is empty:
 
 ```bash
 docker run --rm \
-  -v anaphora-content:/data/content \
-  -v anaphora-storage:/data/storage \
+  -v <content-volume>:/data/content \
+  -v <storage-volume>:/data/storage \
   -v $(pwd):/backup \
   alpine tar czf /backup/anaphora-backup.tar.gz /data
 ```
@@ -187,8 +189,8 @@ docker run --rm \
 
 ```bash
 docker run --rm \
-  -v anaphora-content:/data/content \
-  -v anaphora-storage:/data/storage \
+  -v <content-volume>:/data/content \
+  -v <storage-volume>:/data/storage \
   -v $(pwd):/backup \
   alpine tar xzf /backup/anaphora-backup.tar.gz -C /
 ```

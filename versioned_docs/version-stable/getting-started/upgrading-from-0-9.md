@@ -25,7 +25,7 @@ The upgrade script does not read your nginx file. The nginx settings below are t
    prints a warning for it). Remove a `3001:3001` mapping: from 0.19.0 nothing outside the container can reach port 3001.
 1. **Aim nginx at port 3000.** Port 3000 is the one that serves the sign-in and the pages. See
    [Port 3001 is closed to other hosts](./installation.md#port-3001-is-closed-to-other-hosts).
-1. **Set `AF_TRUSTED_PROXIES`** to the address of nginx, or the range of your Compose network. Without it, one
+1. **Set `AF_TRUSTED_PROXIES`** to the address of nginx. Without it, one
    user who types a wrong password 10 times locks that user name for everyone. See
    [Failed sign-in limits](./installation.md#failed-sign-in-limits).
 1. **Change the nginx file** as in the next section. Do not reload nginx yet.

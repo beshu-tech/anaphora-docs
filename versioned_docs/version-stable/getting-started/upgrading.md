@@ -24,7 +24,7 @@ restore the copy from before the upgrade (`storage/backups/`, or `anaphora-upgra
 - **Back up every database file.** If you copy the database yourself, copy all files named `authfish.sqlite*` from
   `storage/`: `authfish.sqlite`, `authfish.sqlite-wal` and `authfish.sqlite-shm`. The recent data can sit in the `-wal`
   file, and the main file can be only a few KB. A copy of `authfish.sqlite` alone can lose that data. See
-  [Move the files](../administration/backup.md#move-the-files). The script copies all of `storage/` for you.
+  [Move the files](../administration/backup.md#move-the-files). The script copies `storage/` without `storage/backups/` for you.
 - **Do you come from 0.9 to 0.15, with nginx in front?** Read
   [Upgrade from 0.9 to 0.15 behind nginx](./upgrading-from-0-9.md) first.
 
