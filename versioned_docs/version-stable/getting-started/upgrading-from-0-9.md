@@ -109,5 +109,5 @@ bash anaphora-upgrade.sh rollback ./anaphora-backups/<date> --yes
 ```
 
 **Never go back by changing the image tag only.** Version 0.9.3 starts on the upgraded database and looks healthy. It
-shows none of your jobs, the Runs page fails with an error, and what it writes can damage the new database. See
+shows none of your jobs, and the Runs page fails with an error. See
 [Why a script?](./upgrading.md).

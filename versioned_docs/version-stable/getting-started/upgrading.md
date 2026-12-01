@@ -12,7 +12,7 @@ It tests the new version on a copy of your database before it changes anything, 
 :::info Why a script?
 A new version can change the database (a migration). Anaphora 0.9.5 and later refuse to start on a database that a
 newer version changed. Earlier versions do not. Version 0.9.3, for example, starts on such a database and looks healthy.
-It shows no jobs, the Runs page fails, and what it writes can damage the data. So a rollback needs the database from
+It shows no jobs, and the Runs page fails. So a rollback needs the database from
 before the upgrade. The script keeps that copy for you.
 
 A version that refuses stops with the error "Database schema is ahead of application code". Update to the newer version, or
