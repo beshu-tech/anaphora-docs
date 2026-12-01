@@ -171,7 +171,9 @@ newest copies. See [Upgrading](../getting-started/upgrading.md#automatic-databas
 ## Docker volume backup
 
 If you mount host folders, as in the [Docker Compose](../getting-started/installation.md#docker-compose) example, back
-up the `storage/` and `content/` folders. For named Docker volumes, back up the data volume:
+up the `storage/` and `content/` folders. Copy all of `storage/`. Do not copy only `authfish.sqlite`: the recent data
+can sit in `authfish.sqlite-wal`, and the main file can be only a few KB. Stop Anaphora before you copy. For named
+Docker volumes, back up the data volume:
 
 ```bash
 docker run --rm \

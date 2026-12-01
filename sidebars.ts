@@ -12,6 +12,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'getting-started/installation',
         'getting-started/upgrading',
+        'getting-started/upgrading-from-0-9',
         'getting-started/features',
         'getting-started/configuration',
       ],
