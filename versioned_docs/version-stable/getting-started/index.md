@@ -77,7 +77,7 @@ deployments.
 | Kibana | Available | Dashboards, Canvas, Discover with auto-detection |
 | Grafana | Available | Dashboards and panels via API |
 | Generic Web | Available | Any authenticated web application |
-| Metabase | Coming soon | Metabase dashboards and questions |
+| Metabase | Available | Dashboards through the Generic Web connector; the capture waits for the queries of the cards ([details](../jobs/capture.md#metabase-dashboards)) |
 
 ## Quick start
 
