@@ -72,6 +72,9 @@ To copy, you need these permissions in the Space the resource comes from:
 3. Enter the **Name** of the Space
 4. Click **Save**
 
+A new Space starts with the role `admin` only, so it gives access to nobody else. The default Space `Public` and
+every Space that exists stay as they are. The locked row of `Public` shows a warning.
+
 ### Assignment process
 
 1. In the Space, click **Add Permission**
@@ -103,8 +106,9 @@ Each permission is for one user or for one role. Click the icon in front of the 
     A permission saved before this button existed uses this mode until you change it, and the log names it at each
     start. Before you change it, check the names it must match: `admins` matched `/team-a/admins` as a part, and as
     the whole name needs `.*/admins`.
-- The settings page refuses an expression that is not valid. An expression that runs longer than 100 ms on a name
-  matches nobody until Anaphora restarts, and the log names it. Do not repeat a group that repeats something itself,
+- The settings page refuses an expression that is not valid. An expression that fails two runs in a row
+  matches nobody until Anaphora restarts, and the log names it. A run fails when it takes longer than 100 ms or throws.
+  One slow run, for example a pause of the host, does not disable it: Anaphora runs it once more first. Do not repeat a group that repeats something itself,
   such as `(a+)+`: on some names it takes seconds.
 - A permission with an empty name matches every user.
 - When more than one permission matches, the user gets the highest access.

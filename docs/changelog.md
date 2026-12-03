@@ -17,6 +17,93 @@ All notable changes to Anaphora are documented here.
 
 ---
 
+## [0.20.2] - 2026-12-02: Stricter sign-in checks and safer stored secrets
+
+This release has Authfish 1.0.266, the sign-in service inside Anaphora. It makes SAML and OIDC sign-in stricter and
+protects stored secrets better. It changes the database: a rollback needs the backup from before the upgrade. Before you
+upgrade, run `bash anaphora-upgrade.sh check 0.20.2` and read its `NOTE` lines. If you come from 0.20.0 or earlier,
+read 0.20.1 and 0.20.0 below too. See
+[After the upgrade from 0.20.1](./getting-started/upgrading.md#after-the-upgrade-from-0201).
+
+### What you need to do
+
+- **Do you use SAML?** Check that your identity provider (IdP) signs the SAML response. Or check that it repeats the
+  `InResponseTo` value in the signed assertion (Keycloak does). Test one sign-in before you upgrade production. See
+  [SAML](./administration/authentication/saml.md#checks-on-every-assertion).
+- **Do you use OIDC?** Check that your provider puts an expiry time in its logout token (Keycloak 25 does). Check that
+  the address where it publishes its keys (`jwks_uri`) does not redirect. If not, a logout at the provider does not end
+  the Anaphora session. See [OIDC](./administration/authentication/oidc.md#logout).
+- **Check that your activation key has an expiry date.** A key with none runs as the Free edition. The upgrade check
+  stops and tells you. See
+  [The key needs an expiry date](./getting-started/upgrading.md#the-key-needs-an-expiry-date).
+- **Does a step use a selector that is refused after a stored secret is typed?** Change the selector. A save is
+  refused, and a saved job stops. The upgrade check lists each such step. See
+  [Selectors after a stored secret](./jobs/capture.md#selectors-after-a-stored-secret).
+- **Does a script send the session cookie by name?** Over https, the cookie is now named `__Host-authfish_session`.
+- **Does a job send a report to a deleted delivery interface?** The delivery now fails and does not retry. Open the
+  Deliver tab of the job. Remove the delivery, or pick an interface that exists.
+- **Do you change `DB_ENCRYPTION_KEY` by hand?** There are two more steps. See
+  [Change the database key](./getting-started/installation.md#change-the-database-key).
+- **Do you run a reverse proxy in the same Compose project as Anaphora?** After `apply`, restart it if it answers with
+  an error. The script prints the command.
+
+### 🚨 Security
+
+- **A stored secret is safer after it is typed in a capture.** Anaphora removes the `value` attribute from the text
+  fields of the page, and only a known set of selectors runs in the next steps. See the list above.
+- **SAML sign-in is stricter.** A login must answer a sign-in that Anaphora started, and the response must be signed.
+  An IdP that does not do this is refused, and the log says why.
+- **OIDC logout is stricter.** The logout token must have an expiry time. Anaphora follows no redirect when it
+  downloads the keys of your provider.
+- **The sign-in service seals its session file** with a key made from the database key.
+- **The image holds fewer packages.** It no longer has `node-gyp`, `tar` and the packages that only they need.
+  Regular expressions work as before.
+
+### 🧐 Enhancements
+
+- **A shared secret says so.** The secret pickers show "Name (Shared)" for a shared secret. A space can own a secret
+  with the same name, and now you can tell the two apart.
+- **License messages say more.** Administrators see the license banner on every page, and it says "The license
+  expires today" on the last day. A license that ended says so, with the date and a link to **Settings** > **System**
+  > **Activation key**. The Free limits name the editions that lift them. After a downgrade, the banners say that
+  existing jobs keep running.
+- **The activation key page says what happened.** An error says what to do. A key with no expiry date is refused with
+  a text that says so.
+- **A new space gives access to nobody but admins.** A space that you add starts with the role `admin` only. The
+  `Public` space and every existing space stay as they are.
+- **A failed run says why.** Hover the red **Error** or amber **Delivery issue** tag to read the reason. Common
+  errors, such as a refused connection or a bad API key, have a sentence that says what to check.
+- **A bad capture is not a success.** The test capture shows the status of the page. A run that ends on an error page
+  or a login page has a warning. A new job fails in that case, and sends no report. See
+  [Capture errors](./jobs/capture.md#handling-failures).
+- **The job wizard is easier at first use.** The Back button goes to the step before. The schedule shows the next run in
+  the time zone of the server and in your own. A job name has at most 120 characters. A job with a longer name keeps
+  working, and its next save asks for a shorter name.
+- **Report mails look finished.** A new email delivery starts with the job name, the run time and an **Open report**
+  link. Mail clients show an Unsubscribe button. The PDF of a report has the job name and the date as its title.
+- **Pages tell you why you cannot open them.** A page that your role does not allow says "You do not have access to
+  this page". The login page says "Your session ended. Sign in again."
+- **The import checks the file first.** An empty file, a wrong file and a cut file are refused with the reason.
+- **The upgrade check reads your license key.** It stops before any change when the new version would run as Free.
+  It also stops when Docker Compose v2 is missing or the image cannot be pulled, and it lists what it did not check.
+- **The API key of an AI provider is hidden.** The field shows dots, with a button to show the key.
+- **An optional check for captures.** `OUTBOUND_CAPTURE_PROXY=on` makes a capture connect only to addresses that
+  `OUTBOUND_POLICY` allows. It is off by default. See
+  [Capture proxy](./getting-started/installation.md#capture-proxy).
+- **One way to load `.env` files.** The scheduler and the application read the same value. See
+  [Time limits](./getting-started/installation.md#time-limits).
+
+### 🐞 Fixes
+
+- **An export from 0.19.x or 0.20.0 imports again.** Version 0.20.1 refused it.
+- **A delivery to a deleted interface fails with a clear message.** It no longer falls back to a dummy interface.
+- **A slow regex space permission stays on after one slow call.** Anaphora disables it only after two runs in a row
+  are slow.
+- **A call to port 3001 from outside the container now says "Connection refused".** See
+  [Port 3001 is closed to other hosts](./getting-started/installation.md#port-3001-is-closed-to-other-hosts).
+
+---
+
 ## [0.20.1] - 2026-11-27: Safer sign-in
 
 This release has Authfish 1.0.225, the sign-in service inside Anaphora, and makes sign-in safer. It changes the

@@ -17,6 +17,7 @@ The upgrade script does not read your nginx file. The nginx settings below are t
 1. **Back up all database files.** Copy every file named `authfish.sqlite*` from `storage/`, not only `authfish.sqlite`.
    On 0.9.3 the main file can be about 4 KB, and the data sits in `authfish.sqlite-wal`. See
    [Move the files](../administration/backup.md#move-the-files).
+2. **Check the expiry date of your activation key.** See [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date).
 1. **Put the key in `.env`.** Set `ACTIVATION_KEY` in `.env`, and do not mount a key file. After an upgrade, a key file
    that you mounted in an old version can stop being read. Anaphora then starts without error, but on the Free
    edition. When both exist, `.env` wins.
@@ -95,6 +96,8 @@ an editor replaces it. Recreate the container to make sure that it reads the new
 
 4. Test. Sign in with a local user and with a directory user (LDAP). Open **Runs** and an old report. Press **Run now**.
    Read the first lines of the log: `docker compose logs anaphora`.
+   If the log says that the activation key was rejected, or that Anaphora defaults to Free, see
+   [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date).
 
 The log of the first start has warnings that are normal for an old install: Anaphora replaced the placeholder session
 secret (everyone signs in again), some users have the old password hash, and SAML and OIDC stay off because they hold

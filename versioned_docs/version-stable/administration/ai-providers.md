@@ -46,7 +46,7 @@ flowchart LR
 | **Name**     | Identifier for this provider                          | `Production GPT-5`             |
 | **Provider** | Type of AI provider                                   | `OpenAI`, `DeepSeek`, `Custom (OpenAI API compatible)` |
 | **Endpoint** | OpenAI-compatible base URL (only for a custom provider) | `https://api.openai.com/v1`    |
-| **API key**  | Authentication token                                  | `sk-...` (stored encrypted)    |
+| **API key**  | Authentication token. The field shows dots. The eye button shows the key | `sk-...` (stored encrypted)    |
 | **Model**    | Model to use: one of the list, or a name you type. The list needs the API key. | `gpt-5.2`     |
 
 4. Click **Test the provider**

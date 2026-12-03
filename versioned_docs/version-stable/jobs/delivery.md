@@ -73,7 +73,7 @@ Anaphora sends reports by email through SMTP or Mailgun.
 
 | Section    | Description                                                                              |
 |------------|------------------------------------------------------------------------------------------|
-| Message    | Customizable email body with variables, `prev` and `delta` included.                     |
+| Message    | Customizable email body with variables, `prev` and `delta` included. A new email delivery starts with the job name, the run time, how long the run took and an **Open report** link. You can use `{{ metaData.jobName }}` in your own messages and in the report text. A delivery that you saved before keeps its message. |
 | Recipients | List of email addresses to send the report to. Type an address, then press Enter.        |
 | Attachment | Select **Attach the report as a PDF** to attach the PDF report to the email.             |
 
@@ -83,6 +83,9 @@ Under the list, a legend says "Individual mailbox: gets Snooze and Unsubscribe l
 Click an address to switch." Emails sent to individual mailboxes include a snooze and unsubscribe link in the footer.
 Group addresses do not include these links.
 :::
+
+Mail clients show an **Unsubscribe** button for each mail to a single recipient, for SMTP and for Mailgun. A click in
+the mail client unsubscribes the recipient at once. The PDF of a report has the job name and the date as its title.
 
 A snooze pauses the job's emails to that recipient for 5 minutes to 8 days. The recipient must pick a duration. The
 unsubscribe link stops the emails.
@@ -99,6 +102,7 @@ Anaphora, so the words are short.
   For an address that is unsubscribed, the button **Manage subscription** opens the unsubscribe page.
 - The **Unsubscribe from this report** page has the button **Unsubscribe**. After that, the button **Subscribe again**
   gives the report back. The page says "You can subscribe again with the same link."
+- Both pages use the same words: **Stop this report**.
 - A link that does not work shows a notice that says why, for example "This link has expired". A link in an email
   works for one year.
 

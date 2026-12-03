@@ -31,9 +31,11 @@ restore the copy from before the upgrade (`storage/backups/`, or `anaphora-upgra
 
 ## The key needs an expiry date
 
-Versions after 0.20.1 accept an activation key only when the key has an expiry date. With a key that has none,
-Anaphora starts, but on the Free edition. Do not rely on the upgrade script to warn you: check the key yourself before
-you upgrade.
+Version 0.20.2 and later accept an activation key only when the key has an expiry date. With a key that has none,
+Anaphora starts, but on the Free edition. From 0.20.2, `anaphora-upgrade.sh check` and `apply` read the key that the
+new version will use, print its edition and its expiry date, and stop before any change when the new version would run
+as Free. A key that is stored in the database (**Settings** > **System**) is not visible to the script: check that key
+yourself.
 
 On Free, an install that never ran PRO or Enterprise gives every local user the System role, and directory users (LDAP)
 cannot sign in. An install that ran PRO or Enterprise lets only its administrators in, and signs the other users out.
@@ -146,6 +148,9 @@ restore it:
 
 If Anaphora cannot write the copy, it applies no migration, and the database stays as it was.
 
+An import makes no such copy. After an import, the newest copy is older than the import. To go back to a previous
+version after an import, restore that copy, start the previous version, then import the same file again.
+
 ## The check lists what an upgrade changes for your jobs
 
 `anaphora-upgrade.sh check` reads your stored jobs, templates, delivery interfaces and settings on the copy of your
@@ -176,6 +181,47 @@ The notes are also in the app, so you can read them after the upgrade. They do n
   seconds.
 
 The start log has the same notes, one line each, marked `[compat-scan]`.
+
+## After the upgrade from 0.20.1
+
+Version 0.20.2 changes the database again. It adds a column for the cookie prefix of the sign-in service and a table
+for its replay checks, and rewrites no row. A rollback needs the backup that `apply` makes. Run
+`anaphora-upgrade.sh check` first, and read its notes. If you come from 0.20.0, read
+[After the upgrade from 0.20.0](#after-the-upgrade-from-0200) too.
+
+1. **Do you use SAML? Check that your identity provider signs the SAML response.** A login is accepted only when it
+   answers a sign-in that Anaphora started. An IdP that signs only the assertion must repeat `InResponseTo` in the
+   assertion (Keycloak does). An IdP that does neither can no longer log anyone in. Test one sign-in before you
+   upgrade production. See [Checks on every assertion](../administration/authentication/saml.md#checks-on-every-assertion).
+2. **Do you use OIDC? Check two things.** Your provider must put an expiry time in its logout token (Keycloak 25 does).
+   The address where it publishes its keys (`jwks_uri`) must not redirect, and the key list must be at most 1 MiB. If
+   not, a logout at the provider does not end the Anaphora session. Sign-in is not affected. See
+   [Logout](../administration/authentication/oidc.md#logout).
+3. **Check that your activation key has an expiry date.** A key with none runs as the Free edition. The upgrade check
+   stops and tells you. See [the key needs an expiry date](#the-key-needs-an-expiry-date).
+4. **A step after a stored secret can need a new selector.** Anaphora refuses some selectors after a stored secret is
+   typed. A save is refused, and a saved job stops at that step. The check lists each step. See
+   [Selectors after a stored secret](../jobs/capture.md#selectors-after-a-stored-secret).
+5. **A script that sends the session cookie by name must use the new name.** Over https, it is
+   `__Host-authfish_session`.
+6. **A delivery to a deleted interface fails and does not retry.** Open the Deliver tab of the job, and remove the
+   delivery or pick an interface that exists.
+7. **A change of `DB_ENCRYPTION_KEY` by hand needs two more steps.** The sign-in service seals its session file and
+   the stored activation key with a key made from the database key. The first start after the upgrade does this by
+   itself. After a manual change of the database key, follow
+   [Change the database key](./installation.md#change-the-database-key). An older image cannot open the sealed
+   activation key and runs as Free: roll back with the copy that `apply` makes.
+8. **During an import, the sign-in service asks callers to try again later.** A script that calls the sign-in service
+   during an import must wait and try again. A user who opens a page during the import can see the sign-in page until
+   it ends. Nothing to do at the upgrade.
+9. **A reverse proxy in the same Compose project can keep the old address of Anaphora.** `apply` recreates only the
+   Anaphora container. If the proxy answers with an error after it, restart it with
+   `docker compose restart <service>`. The script prints the command.
+10. **Set `AF_TRUSTED_PROXIES` behind a reverse proxy.** The script prints a note when it is not set. See
+    [Failed sign-in limits](./installation.md#failed-sign-in-limits).
+
+The check also stops when Docker Compose v2 is missing or the image cannot be pulled. It ends with the list of what it
+did not check, for example the configuration of your reverse proxy.
 
 ## After the upgrade from 0.20.0
 
@@ -299,11 +345,11 @@ Plain Docker and Compose restart a container that exits, not one that is unhealt
 ## After the upgrade from 0.16.0
 
 0.17.0 changes the database. `AddApiKeys` adds a table. `SamlClockSkewChecked` and `OidcSettingsExplicit` come with
-Authfish, the sign-in service, and change the saved SAML and OIDC settings. Some licence, LDAP and sign-in changes
+Authfish, the sign-in service, and change the saved SAML and OIDC settings. Some license, LDAP and sign-in changes
 change what an existing install does, or stop a login or a logout that worked before:
 
-- **A licence that ends.** An install that ran on PRO or Enterprise lets only its administrators in when it goes to
-  Free. The other users are signed out. Renew the licence, or give the System role to the users who must keep working.
+- **A license that ends.** An install that ran on PRO or Enterprise lets only its administrators in when it goes to
+  Free. The other users are signed out. Renew the license, or give the System role to the users who must keep working.
 - **Roles after Free.** An install that ran on Free before 0.17.0 has every local user saved as System. After the move
   to PRO or Enterprise, set the role of each user in **Settings**.
 - **LDAP settings that cannot work.** Anaphora refuses them at start, and LDAP login stops: a user filter without

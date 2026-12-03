@@ -151,6 +151,38 @@ the **Build Report** marker. If the flow has no **Capture snapshot** action, the
 the report has no picture."  The button **Done** closes the settings of an action. **Delete** and **Keep** are the
 buttons of its confirm window.
 
+### Selectors after a stored secret
+
+A **Type text** step can type a [stored secret](../getting-started/installation.md#stored-secrets). After it does,
+Anaphora protects the value on that page:
+
+- Anaphora removes the `value` attribute from every text field of the page, also from a field that the page adds later.
+  The field still holds the text, so the form sends the right value.
+- A capture of that page stores its HTML without these `value` attributes. A text field that the page filled in before
+  shows empty in the captured HTML. The screenshot is the same.
+- Each later step on that page can use only a plain selector. This covers the selector, the frame selector and each
+  fallback selector. The rule holds until the page navigates, also when the typed field leaves the page.
+
+A plain selector uses ASCII letters, digits and the usual selector signs. It can use:
+
+- tags, ids, classes and combinators
+- `[attr]` and `[attr="x"]` on any attribute but `value`
+- `:is`, `:where`, `:not`, `:has` and `:nth-*`, and the tree and state pseudo-classes
+
+Anaphora refuses these selectors:
+
+- the `value` attribute of a field
+- a prefix, suffix or substring match on any attribute, for example `[href^="x"]`
+- `:valid`, `:invalid` and `:empty`
+- a selector that starts with `xpath/`, `text/`, `aria/` or `pierce/`, and `::-p-` and `>>>` selectors
+- a comment, a backslash, a new line, a control character or a character that is not ASCII
+- a selector that Anaphora cannot read in full
+
+Anaphora checks the selectors when you save a job and again when the job runs. A save with a refused selector fails
+with a message that says so. A saved job that has one stops at that step with the same message. Change the selector.
+`anaphora-upgrade.sh check` lists each such step. See
+[After the upgrade from 0.20.1](../getting-started/upgrading.md#after-the-upgrade-from-0201).
+
 ### Data extraction actions
 
 | Action               | Description                                    | Example                  |
@@ -262,6 +294,20 @@ Anaphora stops a capture in these cases:
 | The capture runs longer than 30 minutes                    | The run fails and is retried                                  |
 | A Kibana page does not show Kibana after 5 minutes (for example a login or error page) | The run fails. A missing panel or a spinner that does not stop only logs a warning. |
 | The job has no valid URL                                   | The run fails with "Found no valid URL to navigate to"        |
+
+A capture can also end on a page that is not the page you want. A new job has the switch **Fail the run when the page
+answers with an error** on in the Capture tab:
+
+- With the switch on, the run fails when the page answers with an error status, or when the capture ends on a login
+  page. Anaphora sends no report of that run.
+- With the switch off, the run goes on and has a warning in the Runs list. The same warning shows when the page has a
+  status that is not 2xx, or when the capture ends on another host or on a login page.
+- **Test capture** shows the status of the page.
+- A job that you made before keeps its behaviour. If you use the run-warning mail, a job whose page already answers
+  with an error sends one mail after its first run. To stop such a job from sending a report, switch the setting on.
+- A run that goes on shows how long it runs, and has a **Cancel** button.
+- A new job starts with its snapshot on page 1 of the report. In the job form, **Compose** shows a warning mark while
+  page 1 is empty, and **Create job** asks first.
 
 ## Testing
 

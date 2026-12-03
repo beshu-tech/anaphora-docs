@@ -57,7 +57,8 @@ for callback URLs.
 :::warning Keep the database key
 Set `DB_ENCRYPTION_KEY` before the first start and keep it. The database does not open with another key, and the
 automatic database backups use the same key. Without the variable, Anaphora uses a default key that is in the public
-source, and it says so in the log at start. Anaphora has no command to change the key of an existing database.
+source, and it says so in the log at start. Anaphora has no command to change the key of an existing database. To change it by hand, see
+[Change the database key](#change-the-database-key).
 :::
 
 `WORKER_COUNT` also limits report rendering: at most two report templates or equations per worker run at the same
@@ -89,7 +90,9 @@ before, so an install that sets nothing sees no change.
 - Write whole seconds. Text that is not a whole number (`abc`, `1.5`, `90s`) is ignored, and the default stays. A
   number outside the range becomes the nearest allowed value. The start log has one warning that gives the value that
   you asked for and the value in force. Each process logs a `Time limits in force` line.
-- Set them in the environment of the container (`environment:` in the compose file), or in `.env.local`.
+- Set them in the environment of the container (`environment:` in the compose file), or in an env file: `.env.local`,
+  `.env.production` or `.env`. Anaphora reads the files once, in that order, so the scheduler and the application read
+  the same value. A variable in the environment of the container wins over every file.
 - A run that fails at a limit says which one: its value, its variable and its range, in the error of the run and in the
   log.
 - A wait or a delivery that succeeds but takes more than 80% of its limit adds a warning to the run. See
@@ -110,7 +113,7 @@ These limits are fixed. No variable changes them:
 | Webhook call    | 60 s   | One webhook call                                                                |
 | Mailgun message | 5 min  | One Mailgun message                                                             |
 | S3 upload       | 10 min | One S3 upload                                                                   |
-| Operator alerts | 45 s   | One whole alert: licence, health report, AI budget, run warnings, Test button   |
+| Operator alerts | 45 s   | One whole alert: license, health report, AI budget, run warnings, Test button   |
 
 A delivery that does not finish within its limit ends with "The delivery did not finish within … and was stopped." and
 frees its worker. A Mailgun request that Anaphora gave up on can still run for up to 5 minutes. If Mailgun accepts it
@@ -143,6 +146,21 @@ Two variables say which addresses a capture and a delivery may reach.
 The [Upgrade notes](./upgrading.md#the-upgrade-notes-page) page lists the stored jobs and interfaces that the policy
 refuses.
 
+### Capture proxy
+
+By default, a capture checks the address of a page after the browser connects. To check each address before the
+browser connects, set `OUTBOUND_CAPTURE_PROXY=on`. The capture then goes through a proxy inside Anaphora. The proxy
+looks up each host name once, and connects only to an address that `OUTBOUND_POLICY` allows. A host name that answers
+with another address at the second look cannot reach an address that the policy refuses.
+
+- The default is `off`. With `off`, nothing changes.
+- A host name that only the system name service knows (mDNS, SSSD) does not resolve with `on`. A short name that needs
+  the search list of `resolv.conf` does not resolve either. Write the full name.
+- A name that the resolver answers, for example a Compose service name, works.
+- A lookup that does not end fails after 2.5 seconds.
+- With `HTTP_PROXY`, `HTTPS_PROXY` or `ALL_PROXY` set, Anaphora does not start, and says why.
+- The PDF renderer does not use the proxy.
+
 ### Behind a reverse proxy
 
 When a reverse proxy (nginx, Traefik, Coolify) ends TLS in front of Anaphora:
@@ -153,12 +171,25 @@ When a reverse proxy (nginx, Traefik, Coolify) ends TLS in front of Anaphora:
 - Publish only port 3000. A caller that reaches the Next.js port (3001) directly chooses its own client address.
 - Send every request to port 3000, or to the HTTPS address of the proxy. See
   [Port 3001 is closed to other hosts](#port-3001-is-closed-to-other-hosts).
+- Anaphora sends `X-Accel-Buffering: no` on the progress of **Run now** and on the live events, so nginx passes them
+  on at once. For a long run, also set these in the nginx `location` that points to port 3000:
+
+  ```nginx
+  proxy_http_version 1.1;
+  proxy_read_timeout 3600s;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  ```
+
+  `$scheme` is the scheme between the client and nginx. If a load balancer ends TLS and sends plain http to nginx, use
+  `$http_x_forwarded_proto` instead. If you do not, Anaphora stops marking the session cookie `Secure`.
+- The session cookie has the name `__Host-authfish_session` over https. A script that sends it by name must use that
+  name.
 
 ### Port 3001 is closed to other hosts
 
 From version 0.19.0, the application behind the sign-in service listens on `127.0.0.1` inside the container. Only the
 container itself can reach port 3001. A caller from the host (a published `3001:3001`), from another host, or from
-another container on the same Docker network gets "Connection reset by peer". A reverse proxy with
+another container on the same Docker network gets "Connection refused". A reverse proxy with
 `proxy_pass http://anaphora:3001` (nginx, Traefik, Coolify) is such a caller. Port 3000 answers on the same paths, for
 example `/guest/api/health`.
 
@@ -191,6 +222,38 @@ start log warns, the limit per address is off, and one guesser can lock a user n
 
 List only the proxies themselves, not whole networks: each trusted proxy can name any client address.
 
+### Change the database key
+
+SQLite changes the key of the database in place. Anaphora must be stopped while it does. Do this only when you must.
+
+1. Stop Anaphora and remove its container: `docker compose rm -sf anaphora`. The folder `storage/` stays. The
+   container holds the sessions file (`sessions.db`), and the removal deletes it. Every user signs in again.
+2. Copy every file named `authfish.sqlite*` of the folder `storage/` to a safe place.
+3. Change the key. Put the old and the new key in two variables. A key must not hold a single quote.
+
+   ```bash
+   OLD_KEY='the old key' NEW_KEY='the new key' docker compose run --rm --no-deps -e OLD_KEY -e NEW_KEY anaphora \
+     node -e "const D=require('better-sqlite3-multiple-ciphers');const d=new D('storage/authfish.sqlite');d.pragma(\"key='\"+process.env.OLD_KEY+\"'\");d.prepare('select count(*) from migrations').get();d.pragma(\"rekey='\"+process.env.NEW_KEY+\"'\");d.close()"
+   ```
+
+   With a wrong old key the command stops with `SQLITE_NOTADB` and changes nothing.
+
+4. Delete the stored activation key. The sign-in service seals it with a key made from the database key, and the
+   command above does not move it. If you do not delete it, Anaphora does not start. You enter the key again in step 6.
+
+   ```bash
+   NEW_KEY='the new key' docker compose run --rm --no-deps -e NEW_KEY anaphora \
+     node -e "const D=require('better-sqlite3-multiple-ciphers');const d=new D('storage/authfish.sqlite');d.pragma(\"key='\"+process.env.NEW_KEY+\"'\");d.prepare('delete from af_activation_key').run();d.close()"
+   ```
+
+5. Set `DB_ENCRYPTION_KEY` in `.env` to the new key, then start Anaphora: `docker compose up -d`.
+6. Enter the activation key again in **Settings** > **System**. Enter again the secrets that you saved in the sign-in
+   settings, for example the OIDC client secret and the LDAP password. Until then, the log says "A config secret is
+   encrypted with a key that is not the current one". Values that come from the environment need nothing.
+
+Stored secrets need nothing: their key is `SECRETS_KEY`, or a random key kept in the database. An export that you made
+before the change opens only with the old key.
+
 ### Stored secrets
 
 The **Secrets** page keeps a credential in one place, encrypted. Each secret has a name, a type, the hosts that may
@@ -208,6 +271,8 @@ secret. Keep the secrets key with your backups: a restored database cannot read 
 - A stored value goes only over TLS with a verified certificate, unless the secret allows plain text.
 - Three refused logins in a row pause a secret. An admin resumes it or replaces its value.
 - To move a typed credential, press **Move to a stored secret** next to the field.
+- A shared secret shows as "Name (Shared)" in the secret pickers of a capture login, of typed text and of the delivery
+  interface fields. A space can own a secret with the same name as a shared one, and the label tells them apart.
 - Shared secrets, values from a variable, a file, Vault, OpenBao or AWS, and the audit of changes are in the Enterprise
   edition.
 

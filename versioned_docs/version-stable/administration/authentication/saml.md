@@ -226,7 +226,7 @@ Anaphora sets these node-saml options. Change them in **Extra config**.
 | `wantAssertionsSigned` | Require the IdP to sign assertions | `false` |
 | `wantAuthnResponseSigned` | Require the IdP to sign the response | `false` |
 | `audience` | Expected audience of the assertion. `false` turns the check off | The value of **Issuer** |
-| `validateInResponseTo` | `always`: a response must answer a login that Anaphora started, once, within 15 minutes. `never` accepts a login that starts at the IdP portal | `always` |
+| `validateInResponseTo` | `always`: a response must answer a login that Anaphora started, once, within 15 minutes. `ifPresent` and `never` are less safe: see the last resort below | `always` |
 
 **Extra config** cannot change a setting that has a field of its own, for example `issuer`, `entryPoint` or
 `acceptedClockSkewMs`.
@@ -236,9 +236,28 @@ Anaphora sets these node-saml options. Change them in **Extra config**.
 - The Audience must be the value of **Issuer**. Set `audience` in **Extra config** to the value that your IdP sends, or
   to `false` to turn the check off.
 - NotBefore and NotOnOrAfter must hold within **Accepted clock skew ms**.
-- The response must answer a login that Anaphora started (`InResponseTo`). A login that starts at the portal of the
-  IdP is refused. Set `validateInResponseTo: never` in **Extra config** to accept it. The start log then warns, because
-  a captured response can then log in.
+- The response must answer a login that Anaphora started (`InResponseTo`). Anaphora trusts the `InResponseTo` of the
+  response only when the response is signed. An IdP that signs only the assertion must repeat `InResponseTo` in the
+  `SubjectConfirmationData` of the assertion (Keycloak does). An assertion that has a `SubjectConfirmationData` must
+  also give its `NotOnOrAfter` time, and that time must not have passed. An IdP that does none of this is refused, and
+  the log says why. A login that starts at the portal of the IdP is refused too.
+- **Fix the IdP first:** sign the response.
+
+### The last resort
+
+If you cannot fix the IdP, set `validateInResponseTo` to `ifPresent` in **Extra config**. The IdP can then log in, but
+a login is tied to no request, and that is less safe. Use it only until the IdP is fixed. To accept a login that starts
+at the portal of the IdP, set `never`. The start log then warns.
+
+The setting is on the settings page, which needs an administrator. If SAML is your only sign-in and the IdP is refused,
+nobody can reach the page. Set `LOCAL_LOGIN_RECOVERY=true` and restart. Sign in as a local administrator, fix the
+setting, remove the variable and restart.
+
+### The audience warning
+
+With `audience` set to `false`, Anaphora accepts a response that the IdP signed for another service. The start log
+warns once for each SAML sign-in method in this state, and the SAML tab of the settings page shows the warning. The
+sign-in still works. Set `audience` to the value that your IdP sends to remove the warning.
 
 ### Logout
 
@@ -312,7 +331,8 @@ Use a more detailed log level:
 | Groups not mapped | Make sure the IdP sends the attribute in **Groups parameter**, check group name format |
 | "SAML assertion not yet valid" or another clock skew error | Make sure server clocks are synchronized (NTP), or set **Accepted clock skew ms** |
 | "SAML assertion audience mismatch" or "SAML assertion has no AudienceRestriction" | Set `audience` in **Extra config** to the value that the IdP sends |
-| Login from the IdP portal fails | Set `validateInResponseTo: never` in **Extra config** |
+| Login from the IdP portal fails | Fix the IdP so it signs the response. As a last resort, set `validateInResponseTo` to `ifPresent` or `never` in **Extra config** |
+| Every login fails after the upgrade to 0.20.2 | Make the IdP sign the response, or repeat `InResponseTo` in the signed assertion. See [Checks on every assertion](#checks-on-every-assertion) |
 | Logout at the IdP leaves the Anaphora session open | Make the IdP sign its LogoutRequest |
 
 When the sign-in at the IdP fails, the browser goes back to the Anaphora login page, which shows the reason.
