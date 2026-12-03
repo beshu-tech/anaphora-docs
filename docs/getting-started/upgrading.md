@@ -149,7 +149,8 @@ restore it:
 If Anaphora cannot write the copy, it applies no migration, and the database stays as it was.
 
 An import makes no such copy. After an import, the newest copy is older than the import. To go back to a previous
-version after an import, restore that copy, start the previous version, then import the same file again.
+version after an import, restore that copy and start the previous version. Then import a file that this version or an
+older one made.
 
 ## The check lists what an upgrade changes for your jobs
 
@@ -185,14 +186,17 @@ The start log has the same notes, one line each, marked `[compat-scan]`.
 ## After the upgrade from 0.20.1
 
 Version 0.20.2 changes the database again. It adds a column for the cookie prefix of the sign-in service and a table
-for its replay checks, and rewrites no row. A rollback needs the backup that `apply` makes. Run
+for its replay checks. It also moves the snoozes and the health statuses out of the settings into two tables of their
+own. The start log and the check name that move. A rollback needs the backup that `apply` makes. Run
 `anaphora-upgrade.sh check` first, and read its notes. If you come from 0.20.0, read
 [After the upgrade from 0.20.0](#after-the-upgrade-from-0200) too.
 
 1. **Do you use SAML? Check that your identity provider signs the SAML response.** A login is accepted only when it
    answers a sign-in that Anaphora started. An IdP that signs only the assertion must repeat `InResponseTo` in the
    assertion (Keycloak does). An IdP that does neither can no longer log anyone in. Test one sign-in before you
-   upgrade production. See [Checks on every assertion](../administration/authentication/saml.md#checks-on-every-assertion).
+   upgrade production. If SAML is your only sign-in and the IdP is refused, nobody can reach the settings page: set
+   `LOCAL_LOGIN_RECOVERY=true`, restart, sign in as a local administrator, fix the setting, remove the variable and
+   restart. See [Checks on every assertion](../administration/authentication/saml.md#checks-on-every-assertion).
 2. **Do you use OIDC? Check two things.** Your provider must put an expiry time in its logout token (Keycloak 25 does).
    The address where it publishes its keys (`jwks_uri`) must not redirect, and the key list must be at most 1 MiB. If
    not, a logout at the provider does not end the Anaphora session. Sign-in is not affected. See
@@ -206,11 +210,10 @@ for its replay checks, and rewrites no row. A rollback needs the backup that `ap
    `__Host-authfish_session`.
 6. **A delivery to a deleted interface fails and does not retry.** Open the Deliver tab of the job, and remove the
    delivery or pick an interface that exists.
-7. **A change of `DB_ENCRYPTION_KEY` by hand needs two more steps.** The sign-in service seals its session file and
-   the stored activation key with a key made from the database key. The first start after the upgrade does this by
-   itself. After a manual change of the database key, follow
-   [Change the database key](./installation.md#change-the-database-key). An older image cannot open the sealed
-   activation key and runs as Free: roll back with the copy that `apply` makes.
+7. **A change of `DB_ENCRYPTION_KEY` by hand needs two more steps.** The sign-in service seals its session file with
+   a key made from the database key. The first start after the upgrade does this by itself. After a manual change of
+   the database key, follow [Change the database key](./installation.md#change-the-database-key). An older image runs
+   as Free after the upgrade: roll back with the copy that `apply` makes.
 8. **During an import, the sign-in service asks callers to try again later.** A script that calls the sign-in service
    during an import must wait and try again. A user who opens a page during the import can see the sign-in page until
    it ends. Nothing to do at the upgrade.

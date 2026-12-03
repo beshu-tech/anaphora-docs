@@ -229,30 +229,27 @@ SQLite changes the key of the database in place. Anaphora must be stopped while 
 1. Stop Anaphora and remove its container: `docker compose rm -sf anaphora`. The folder `storage/` stays. The
    container holds the sessions file (`sessions.db`), and the removal deletes it. Every user signs in again.
 2. Copy every file named `authfish.sqlite*` of the folder `storage/` to a safe place.
-3. Change the key. Put the old and the new key in two variables. A key must not hold a single quote.
+3. Change the key. Put the old and the new key in two variables. A key must not hold a single quote. Neither
+   variable can be empty: the command stops if one is.
 
    ```bash
    OLD_KEY='the old key' NEW_KEY='the new key' docker compose run --rm --no-deps -e OLD_KEY -e NEW_KEY anaphora \
-     node -e "const D=require('better-sqlite3-multiple-ciphers');const d=new D('storage/authfish.sqlite');d.pragma(\"key='\"+process.env.OLD_KEY+\"'\");d.prepare('select count(*) from migrations').get();d.pragma(\"rekey='\"+process.env.NEW_KEY+\"'\");d.close()"
+     node -e "const D=require('better-sqlite3-multiple-ciphers'),e=process.env;if(!e.OLD_KEY||!e.NEW_KEY)throw new Error('OLD_KEY and NEW_KEY must not be empty');const f='storage/authfish.sqlite';const d=new D(f);d.pragma(\"key='\"+e.OLD_KEY+\"'\");d.prepare('select count(*) from migrations').get();d.pragma(\"rekey='\"+e.NEW_KEY+\"'\");d.close();const n=new D(f);n.pragma(\"key='\"+e.NEW_KEY+\"'\");console.log('migrations read with the new key:',n.prepare('select count(*) c from migrations').get().c);n.close()"
    ```
 
-   With a wrong old key the command stops with `SQLITE_NOTADB` and changes nothing.
+   With a wrong old key the command stops with `SQLITE_NOTADB` and changes nothing. On success it prints a number
+   that is more than zero. If it does not print one, do not go on.
 
-4. Delete the stored activation key. The sign-in service seals it with a key made from the database key, and the
-   command above does not move it. If you do not delete it, Anaphora does not start. You enter the key again in step 6.
-
-   ```bash
-   NEW_KEY='the new key' docker compose run --rm --no-deps -e NEW_KEY anaphora \
-     node -e "const D=require('better-sqlite3-multiple-ciphers');const d=new D('storage/authfish.sqlite');d.pragma(\"key='\"+process.env.NEW_KEY+\"'\");d.prepare('delete from af_activation_key').run();d.close()"
-   ```
-
+4. Remove the stored activation key. If you do not, Anaphora does not start after the key change. You enter the key
+   again in step 6. ReadonlyREST support gives you the command on request.
 5. Set `DB_ENCRYPTION_KEY` in `.env` to the new key, then start Anaphora: `docker compose up -d`.
 6. Enter the activation key again in **Settings** > **System**. Enter again the secrets that you saved in the sign-in
    settings, for example the OIDC client secret and the LDAP password. Until then, the log says "A config secret is
    encrypted with a key that is not the current one". Values that come from the environment need nothing.
 
 Stored secrets need nothing: their key is `SECRETS_KEY`, or a random key kept in the database. An export that you made
-before the change opens only with the old key.
+before the change opens only with the old key. So does each automatic copy in `storage/backups/`. Keep the old key
+for as long as you keep those copies.
 
 ### Stored secrets
 

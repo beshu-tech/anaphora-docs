@@ -98,15 +98,14 @@ Anaphora, so the words are short.
 - The **Snooze this report** page asks **Snooze for** and offers the choices **1 hour**, **1 day** (chosen at first),
   **1 week** and **Other…** ("From 5 minutes to 8 days."). The button **Snooze** starts the snooze. After a snooze, the
   page says "Snoozed until" and the date, and "The reports start again after that." The button **End the snooze now**
-  replaces **Snooze** and ends the snooze early. The link **Stop this report for good** opens the unsubscribe page.
+  replaces **Snooze** and ends the snooze early. The link **Stop this report** opens the unsubscribe page.
   For an address that is unsubscribed, the button **Manage subscription** opens the unsubscribe page.
 - The **Unsubscribe from this report** page has the button **Unsubscribe**. After that, the button **Subscribe again**
   gives the report back. The page says "You can subscribe again with the same link."
-- Both pages use the same words: **Stop this report**.
 - A link that does not work shows a notice that says why, for example "This link has expired". A link in an email
   works for one year.
 
-![The snooze page of a report: the line that names the recipient and the job, the choices 1 hour, 1 day, 1 week and Other, the Snooze button, and the link Stop this report for good](images/snooze-page.png)
+![The snooze page of a report: the line that names the recipient and the job, the choices 1 hour, 1 day, 1 week and Other, the Snooze button, and the link Stop this report](images/snooze-page.png)
 
 Each installation signs these links with its own secret, which Anaphora keeps in the database. Links in emails sent
 before the upgrade to this version keep working for 90 days. A snooze or an unsubscribe made from such an older link

@@ -28,7 +28,8 @@ read 0.20.1 and 0.20.0 below too. See
 ### What you need to do
 
 - **Do you use SAML?** Check that your identity provider (IdP) signs the SAML response. Or check that it repeats the
-  `InResponseTo` value in the signed assertion (Keycloak does). Test one sign-in before you upgrade production. See
+  `InResponseTo` value in the signed assertion (Keycloak does). Test one sign-in before you upgrade production. If SAML is your only sign-in and the IdP is refused, set
+  `LOCAL_LOGIN_RECOVERY=true`, restart, fix the setting as a local administrator, remove the variable and restart. See
   [SAML](./administration/authentication/saml.md#checks-on-every-assertion).
 - **Do you use OIDC?** Check that your provider puts an expiry time in its logout token (Keycloak 25 does). Check that
   the address where it publishes its keys (`jwks_uri`) does not redirect. If not, a logout at the provider does not end
