@@ -241,7 +241,7 @@ SQLite changes the key of the database in place. Anaphora must be stopped while 
    that is more than zero. If it does not print one, do not go on.
 
 4. Remove the stored activation key. If you do not, Anaphora does not start after the key change. You enter the key
-   again in step 6. ReadonlyREST support gives you the command on request.
+   again in step 6. Our technical support team gives you the command on request.
 5. Set `DB_ENCRYPTION_KEY` in `.env` to the new key, then start Anaphora: `docker compose up -d`.
 6. Enter the activation key again in **Settings** > **System**. Enter again the secrets that you saved in the sign-in
    settings, for example the OIDC client secret and the LDAP password. Until then, the log says "A config secret is
