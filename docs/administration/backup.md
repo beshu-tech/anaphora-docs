@@ -85,7 +85,10 @@ An import replaces the database. **The old database is not kept.** Export it fir
    speed that the file needs when the file is large. A file that does not fit the disk cannot be replaced from the
    page. The page then points to **Move the files**. Anaphora checks the file while the database keeps running.
    A file that is not an export, is damaged, was made with another `DB_ENCRYPTION_KEY` or comes from a newer version
-   is refused here. The answer says the reason, and nothing changes.
+   is refused here. An empty file, a text file, a JSON file of the **Legacy** tab, a zip file with no database and a
+   cut file are refused too. The answer says the reason, and nothing changes. For a zip file, the space estimate uses
+   the size of the database inside it. A file from 0.19.x or 0.20.0 imports without error: Anaphora runs the migrations
+   on a copy and refuses the file only when one of them fails.
 4. **Replace the database.** Confirm. The database stops only for this step.
 
 An import has no size limit. Two things limit it:
@@ -94,6 +97,10 @@ An import has no size limit. Two things limit it:
 - **Disk.** The volume of `storage/` needs free space for the file, plus the larger of the file and the current
   database. Anaphora also keeps a reserve free for the running database: a tenth of the volume, at least 64 MB and at
   most 1 GB.
+
+While an import replaces the database, the sign-in service asks callers to try again later. A script that calls the
+sign-in service during an import must wait and try again. A user who opens a page can see the sign-in page until the
+import ends. The import page, the jobs and the proxied pages are not changed.
 
 An import also brings back the secret that signs the snooze and unsubscribe links. When you import onto another
 install, the links in emails from the install that made the backup work, and the links that this install sent before

@@ -34,7 +34,7 @@ Best for: trying Anaphora, personal dashboards, small-scale reporting.
 
 :::note Free edition limits
 In the Free edition, every account is a system user, and Spaces are not available. An install that ran on PRO or
-Enterprise is an exception: when its licence ends, only its administrators can sign in.
+Enterprise is an exception: when its license ends, only its administrators can sign in.
 When you reach a limit, the interface asks you to upgrade before you add another job, delivery interface or AI provider.
 A job with more than three capture actions cannot be saved until you upgrade.
 The server checks these limits for every write, also through the [API](../administration/agent-api.md).
@@ -135,9 +135,27 @@ Option 2, in the admin UI:
 ### Activation key properties
 
 - Offline validation: no internet connection is necessary
-- Expiry date: a key stops working on its expiry date. Versions after 0.20.1 accept only a key that has one. Check
+- Expiry date: a key stops working on its expiry date. Version 0.20.2 and later accept only a key that has one. Check
   yours before you upgrade. See [the key needs an expiry date](./upgrading.md#the-key-needs-an-expiry-date)
 - Transferable: you can move a key between deployments
+- A key that has no expiry date is refused with a text that says so. A key that ended stays stored: the page still
+  offers **Remove key**, and you renew it by entering a new key.
+- A stored key wins over `ACTIVATION_KEY`. The log and the page say so when the two differ. To use the variable,
+  remove the stored key first. The variable is `ACTIVATION_KEY`: Anaphora does not read `AUTHFISH_ACTIVATION_KEY`, and
+  the start log warns when it is set.
+
+### License messages
+
+- Administrators see the license banner on every page. Users without the System role do not see it, because they cannot
+  renew. On the last day it says "The license expires today", and it links to the page where you enter a new key.
+- When a PRO or Enterprise key runs out, administrators see "Your PRO license ended on" and the date, with a link to
+  **Settings** > **System** > **Activation key**. Anaphora keeps the date, so you can see why the features went away.
+- The Free limits link to a way out. The banners and the "needs a higher license edition" page name the limit and the
+  editions that lift it. They link to the plans, and to the key page for administrators. The **Unlock** badges have a
+  tooltip.
+- After a downgrade, the banners say that jobs keep running. Existing jobs, delivery interfaces and AI providers keep
+  working above the Free limit. You cannot add new ones.
+- LDAP, SAML and OIDC sign-in, login page branding and shared secrets need an Enterprise key.
 
 ## Get your trial key
 

@@ -390,8 +390,13 @@ Anaphora session too. Set the back-channel logout URL of the client to:
 ```
 
 In Keycloak, this is **Backchannel logout URL**, with **Backchannel logout session required** on. The logout token
-must be signed by the issuer for this client and be at most 5 minutes old, and each token works once. It ends every
-session with its `sid` (or, without one, its `sub`), in every browser.
+must be signed by the issuer for this client and be at most 5 minutes old, and each token works once. It must also have
+an expiry time: a provider that sends none, for example one built on draft 04 or older of Back-Channel Logout, can no
+longer end the Anaphora session, and the session stays open until it ends by itself. Keycloak 25 sends an expiry time.
+The token ends every session with its `sid` (or, without one, its `sub`), in every browser.
+
+To check the token, Anaphora downloads the keys of your provider. It follows no redirect and reads at most 1 MiB. Make
+the provider publish its keys at the address that its metadata names (`jwks_uri`). Sign-in itself is not affected.
 
 ### Discovery settings
 

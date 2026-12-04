@@ -38,6 +38,17 @@ The Reports page and the Overview count a throttled run as no report, because it
 Click an **Error** or **Delivery issue** tag to see the details. There, a delivery that its condition skipped shows
 "Skipped: its condition did not hold, so nothing was sent."
 
+Hover a red **Error** tag or an amber **Delivery issue** tag to read the reason, on the Runs page and in the **Last
+run** column of the Jobs list. On the Runs page, click the tag for the full text and the screenshot. A refused
+connection, an unknown host name, a time-out, a bad API key or a failed mail login has a sentence that says what to
+check, with the original text in a small **Details** line. This holds for failed runs, the test capture, the test email
+and the AI provider form.
+
+After you run a job by hand, the link **Open result** opens the Runs page for that job. A failed run shows its reason at
+once. The **Last run** tag of a job opens the Runs page with the job as a **Job: name** chip. Close the chip to see all
+jobs. The Runs page remembers the last filters that you used, so the chip stays on your next visit until you close it.
+The links in the run-warning mails work the same way.
+
 When a filter or a sort is on, **Clear**, at the top of the page next to **Delete all runs**, removes them.
 
 **Delete all runs** deletes every run of the space. The filters do not limit it. A confirm window shows the number of
@@ -74,6 +85,7 @@ never changes the state of the run: the report is still sent.
 | The auto refresh of a Grafana dashboard could not be turned off for the capture                                         | Turn off the auto refresh in Grafana, then look at the report                                            |
 | Metabase card queries were still running when the capture read the page                                                 | See [Metabase dashboards](../jobs/capture.md#metabase-dashboards)                                        |
 | A "Process text" replacement uses a regular expression that Anaphora does not support, so it was skipped               | Rewrite the pattern in RE2 syntax, or turn off the regex button of the replacement                       |
+| The page answered with a status that is not 2xx, or the capture ended on another host or on a login page. See [Handling failures](../jobs/capture.md#handling-failures) | Open the report and check the address and the login of the job. To fail the run in this case, switch on **Fail the run when the page answers with an error** in the Capture tab |
 | A webhook interface sets a forwarding header. Anaphora does not send it                                                | Remove the header from the delivery interface                                                            |
 | The [outbound policy](../getting-started/installation.md#what-a-capture-and-a-delivery-may-reach) refused a request of the captured page | If the host is yours, list it in `OUTBOUND_ALLOWED_HOSTS`                                                |
 

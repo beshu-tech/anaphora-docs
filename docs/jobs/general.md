@@ -19,11 +19,21 @@ The General tab has four sections: **Name**, **Schedule**, **If a run fails** an
 | If a run fails  | Retry            | Number of retries after a failed run, from 0 to 10 (default: 3)         | No       |
 | Storage         | Delete old runs  | A switch. When it is on, the age at which old runs and reports are deleted (default: 6 months) | No       |
 
+A job name has at most 120 characters. A job with a longer name keeps working. Its next save asks for a shorter name,
+and the Upgrade notes page lists such jobs. The title of a page cuts a long name with an ellipsis.
+
+Each step of the new job wizard has its own address (`?step=capture`), so the Back button of the browser goes to the
+step before and not out of the wizard.
+
+When someone else saves the job before you, the dialog has **Copy my changes**. It copies your values before you
+reload. Passwords, keys and typed text are replaced with `<redacted>` in the copy.
+
 ## Scheduling
 
 ### Simple frequency
 
-Set how often the job runs, in natural intervals, in the **Run** field.
+Set how often the job runs, in natural intervals, in the **Run** field. Under the picker, Anaphora shows the next run in
+the time zone of the server and in your own time zone.
 
 ### Advanced (CRON)
 
