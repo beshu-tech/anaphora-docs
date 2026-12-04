@@ -98,6 +98,12 @@ Best for: corporate SSO requirements, compliance, large-scale deployments.
 | Spaces (Multi-tenancy)  |    ❌    |      ✅      |       ✅       |
 | Branding                |    ❌    |      ❌      |       ✅       |
 |                         |         |             |               |
+| **Secrets**             |         |             |               |
+| Stored Secrets          |    ✅    |      ✅      |       ✅       |
+| Shared Secrets          |    ❌    |      ❌      |       ✅       |
+| Secret Change Log       |    ❌    |      ❌      |       ✅       |
+| External Secret Sources |    ❌    |      ❌      |       ✅       |
+|                         |         |             |               |
 | **Authentication**      |         |             |               |
 | Local Users             |    ✅    |      ✅      |       ✅       |
 | LDAP / Active Directory |    ❌    |      ❌      |       ✅       |
