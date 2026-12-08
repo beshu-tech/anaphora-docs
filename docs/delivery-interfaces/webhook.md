@@ -1,6 +1,6 @@
 ---
 sidebar_position: 4
-description: Configure webhook delivery to send Anaphora reports to custom HTTP endpoints. Integrate with any system via JSON payloads.
+description: Configure webhook delivery to send Anaphora reports to custom HTTP endpoints. Integrate with any system via JSON payloads, or start from a Slack, Alertmanager or Discord preset.
 keywords: [ webhook integration, HTTP delivery, API integration, custom notifications, automation, Anaphora webhook ]
 ---
 
@@ -60,6 +60,23 @@ report_content=$MESSAGE
 ### JSON in job delivery
 
 Select **Each job writes its own body**. Each job then defines the entire JSON body in its delivery settings. A health alert cannot use such a webhook.
+
+## Presets
+
+The webhook form has a **Start from a preset** list. A preset sets the method to `POST`, the body type to `json` and a
+JSON body that holds `$MESSAGE`. It turns off **Each job writes its own body**. It keeps your URL and the headers that
+you already entered. You enter the URL of the receiver yourself.
+
+| Preset                   | Body                                                               | URL to enter                            |
+|--------------------------|--------------------------------------------------------------------|-----------------------------------------|
+| **Slack (Block Kit)**    | A header, the message and a footer                                 | An incoming webhook URL of Slack        |
+| **Alertmanager (v2 API)**| One alert with labels and annotations                              | The `/api/v2/alerts` URL of Alertmanager |
+| **Discord**              | An embed with a title and the message                              | A channel webhook URL of Discord        |
+
+Anaphora puts the message into the body as JSON-escaped text. A quote or a line break in a report cannot break the JSON.
+Anaphora stores the fields of the preset, not its name. You can edit the body after you choose a preset.
+
+For a full Alertmanager integration with resolve notices, use the [Alertmanager](./alertmanager.md) interface.
 
 ## Custom headers
 
