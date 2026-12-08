@@ -28,3 +28,8 @@ Deliver reports directly to Slack channels. Use the webhook delivery interface t
     }
    ```
 6. Click **Send a test request**, then click **Save**
+
+## Block Kit preset
+
+Instead of steps 4 and 5, choose the **Slack (Block Kit)** preset in **Start from a preset**. It sets the method and a body
+with a header, the message and a footer. See [Webhook presets](./webhook.md#presets).

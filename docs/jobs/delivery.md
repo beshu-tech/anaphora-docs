@@ -41,6 +41,10 @@ delivery yet. The job runs and makes reports. Nobody gets them.".
 | **Email (Mailgun)**   | Transactional email  | High volume, tracking          |
 | **Webhook**           | Integrations         | Custom payloads, any endpoint  |
 | **S3 storage**        | Archival, compliance | Historical records, versioning |
+| **PagerDuty**         | On-call paging       | Incidents that close on resolve |
+| **Microsoft Teams**   | Team channels        | Adaptive Cards, state badges   |
+| **Jira**              | Ticketing            | Issues, comments, transitions  |
+| **Alertmanager**      | Prometheus alerting  | Labels, resolve notices        |
 
 ### Reusability
 
@@ -132,6 +136,11 @@ Webhooks connect Anaphora to any HTTP endpoint for custom integrations.
 | Data pipelines        | Feed report data to analytics          |
 | Custom dashboards     | Update external status pages           |
 
+## Alert lifecycle
+
+A delivery can send only when an alert starts and when it ends, not at every run. Select **Track this delivery as an
+alert** in the delivery. See [Alert lifecycle](./alert-lifecycle.md).
+
 ## Multi-channel delivery
 
 Send the same report to multiple destinations:
@@ -178,6 +187,8 @@ How a run applies the condition:
   The run does not count as sent, so it does not start the throttling period. The next report compares with the report
   before it (see [Values of the previous report](./composer.md#values-of-the-previous-report)).
 - A [withheld report](#withheld-reports) stays withheld on every delivery, whatever its condition gives.
+- A scheduled run inside a [maintenance window](../administration/maintenance-windows.md) that mutes reports sends
+  nothing. The Runs page shows **Skipped**.
 - A test send ignores the conditions and sends through every delivery. The log says what a run would do.
 
 To stop the whole run instead, use a **Break** in the capture, or the **Send the report only if…** box of the job.

@@ -189,6 +189,17 @@ High-frequency jobs make more data. Without a time limit for old runs:
 - Without retention limits, storage can grow fast
 :::
 
+### Quiet runs
+
+A job on a short cron makes many runs that find nothing. The **Quiet runs** control keeps the runs table short: **Keep
+latest only** deletes older quiet runs and keeps every failed, warned, delivered and alert-transition run. See
+[Keep the runs table short](./query-step.md#keep-the-runs-table-short-quiet-runs).
+
+### Start time spread
+
+A cron that fires every 5 minutes or more often starts a few seconds after the minute. The offset is fixed for each job, so
+many jobs do not start in the same second.
+
 ## Best practices
 
 ### For scheduled reports

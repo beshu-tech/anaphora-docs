@@ -27,13 +27,17 @@ Each time a job runs, Anaphora makes a run record. Use it to:
 | **Delivery issue**   | The report was created, but it could not be delivered to all destinations                        |
 | **Error**            | The job execution failed                                                                         |
 | **Stopped at Break** | The run stopped as planned: a **Break**, or a hits condition that was not met. It made no report |
-| **Skipped**          | The run made the report, and the [condition](../jobs/delivery.md#send-through-a-delivery-only-if) of every delivery failed. Nobody got it, as planned. A run whose recipients all snoozed the job is also **Skipped** |
+| **Skipped**          | The run made the report, and the [condition](../jobs/delivery.md#send-through-a-delivery-only-if) of every delivery failed. Nobody got it, as planned. A run whose recipients all snoozed the job is also **Skipped**. So is a scheduled run inside a [maintenance window](../administration/maintenance-windows.md) that mutes reports |
 | **Throttled**        | The run came inside the [throttle](../jobs/general.md#notification-throttling) time of its job. It ran its capture, sent nothing and made no report |
 
 The **Status** filter has an option for each of these states. **Success** does not list throttled or skipped runs.
 The Reports page and the Overview count a throttled run as no report, because it made none. So after an upgrade from
 0.18.0 these counts can fall. Your reports are the same. A run of May 2025 or later that an older version stored as
 **Success** reads as **Throttled** now. Older runs keep their state.
+
+A job with **Quiet runs** set to **Keep latest only** keeps the newest quiet run and deletes older ones. It keeps every
+failed run, every run with a warning, every delivered run and every run that fired or resolved an
+[alert](../jobs/alert-lifecycle.md). See [Quiet runs](../jobs/query-step.md#keep-the-runs-table-short-quiet-runs).
 
 Click an **Error** or **Delivery issue** tag to see the details. There, a delivery that its condition skipped shows
 "Skipped: its condition did not hold, so nothing was sent."

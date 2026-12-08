@@ -43,6 +43,7 @@ const sidebars: SidebarsConfig = {
         'advanced-examples/kibana-anomaly-alert',
         'advanced-examples/ai-news-collation',
         'advanced-examples/ai-triage',
+        'advanced-examples/headless-alerting',
       ],
     },
     {
@@ -55,9 +56,11 @@ const sidebars: SidebarsConfig = {
       items: [
         'jobs/general',
         'jobs/capture',
+        'jobs/query-step',
         'jobs/ai-step',
         'jobs/composer',
         'jobs/delivery',
+        'jobs/alert-lifecycle',
       ],
     },
     {
@@ -73,6 +76,10 @@ const sidebars: SidebarsConfig = {
         'delivery-interfaces/slack',
         'delivery-interfaces/s3',
         'delivery-interfaces/webhook',
+        'delivery-interfaces/pagerduty',
+        'delivery-interfaces/teams',
+        'delivery-interfaces/jira',
+        'delivery-interfaces/alertmanager',
       ],
     },
     {
@@ -98,6 +105,7 @@ const sidebars: SidebarsConfig = {
           ],
         },
         'administration/spaces',
+        'administration/maintenance-windows',
         'administration/ai-providers',
         'administration/agent-api',
         'administration/self-monitoring',

@@ -23,6 +23,7 @@ For evaluation and personal projects.
 - Kibana, Grafana, and generic web capture
 - PDF report composer with custom layouts
 - Email (SMTP) delivery
+- Query steps (Elasticsearch and JSON APIs, no browser) inside the limit of 3 capture actions
 - Notification throttling and retry policies
 - Local user authentication
 - Self-Monitoring API: health endpoints for external systems
@@ -47,7 +48,10 @@ For production teams that need unlimited jobs and AI providers.
 :::tip Everything in Free, plus
 
 - Unlimited jobs
-- Additional delivery: Mailgun, Slack, Webhook, and S3
+- Additional delivery: Mailgun, Slack, Webhook, S3, PagerDuty, Microsoft Teams, Jira and Alertmanager
+- Unlimited [Query steps](../jobs/query-step.md) for Elasticsearch (ES|QL, search, cluster health) and JSON APIs
+- [Alert lifecycle](../jobs/alert-lifecycle.md): notices when an alert starts and when it ends
+- [Maintenance windows](../administration/maintenance-windows.md): skip runs or mute reports at planned times
 - Spaces: organize jobs into isolated workspaces
 - Priority support: faster response times
   :::
@@ -79,6 +83,7 @@ Best for: corporate SSO requirements, compliance, large-scale deployments.
 |                         |         |             |               |
 | **Capture**             |         |             |               |
 | Capture Actions         |    3    |  Unlimited  |   Unlimited   |
+| Query steps             | Within the 3 actions | Unlimited | Unlimited |
 | Kibana Connector        |    ✅    |      ✅      |       ✅       |
 | Grafana Connector       |    ✅    |      ✅      |       ✅       |
 | Generic Web Capture     |    ✅    |      ✅      |       ✅       |
@@ -89,12 +94,18 @@ Best for: corporate SSO requirements, compliance, large-scale deployments.
 | Mailgun                 |    ❌    |      ✅      |       ✅       |
 | Slack                   |    ❌    |      ✅      |       ✅       |
 | Webhook                 |    ❌    |      ✅      |       ✅       |
+| PagerDuty               |    ❌    |      ✅      |       ✅       |
+| Microsoft Teams         |    ❌    |      ✅      |       ✅       |
+| Jira                    |    ❌    |      ✅      |       ✅       |
+| Alertmanager            |    ❌    |      ✅      |       ✅       |
 | S3 Archiving            |    ❌    |      ✅      |       ✅       |
 |                         |         |             |               |
 | **Team & Organization** |         |             |               |
 | AI Analysis             |    ✅    |      ✅      |       ✅       |
 | Job Templates           |    ✅    |      ✅      |       ✅       |
 | Advanced Job Templates  |    ❌    |      ✅      |       ✅       |
+| Alert Lifecycle         |    ❌    |      ✅      |       ✅       |
+| Maintenance Windows     |    ❌    |      ✅      |       ✅       |
 | Spaces (Multi-tenancy)  |    ❌    |      ✅      |       ✅       |
 | Branding                |    ❌    |      ❌      |       ✅       |
 |                         |         |             |               |
