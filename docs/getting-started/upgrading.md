@@ -185,7 +185,7 @@ The start log has the same notes, one line each, marked `[compat-scan]`.
 
 ## After the upgrade from 0.20.2
 
-This version changes the database again. Five migrations add four columns and three tables: for maintenance
+Version 0.20.3 changes the database again. Five migrations add four columns and three tables: for maintenance
 windows, alert notices, quiet runs, runs that a restart cut during a delivery, and the job of each snooze. A rollback
 needs the backup that `apply` makes. Run `anaphora-upgrade.sh check` first, and read its notes. If you come from
 0.20.1 or earlier, read [After the upgrade from 0.20.1](#after-the-upgrade-from-0201) too.

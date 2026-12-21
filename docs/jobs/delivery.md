@@ -116,8 +116,8 @@ before the upgrade to this version keep working for 90 days. A snooze or an unsu
 ends at the end of those 90 days, and the page tells the recipient. To make it permanent, the recipient uses the link
 in a newer report.
 
-A link names its job. A snooze or an unsubscribe applies to the job of the report it came from, also when two jobs
-send to the same delivery interface. A link from a mail sent before this version names only the delivery interface.
+From 0.20.3, a link names its job. A snooze or an unsubscribe applies to the job of the report it came from, also when two jobs
+send to the same delivery interface. A link from a mail sent before 0.20.3 names only the delivery interface.
 It works while one job uses that interface. When two or more jobs use it, the old link shows "This link does not
 work": the recipient uses the link in a newer report.
 
