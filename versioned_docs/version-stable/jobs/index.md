@@ -131,8 +131,8 @@ saved job and drops your changes. **Cancel** keeps your page, so you can copy wh
 
 ### Built-in templates
 
-**Create job** offers these templates next to **Create New**. Each one uses the public Kibana demo at
-`demo.elastic.co`: change the URLs to your own Kibana.
+**Create job** offers these templates next to **Create New**. The Kibana templates use the public Kibana demo at
+`demo.elastic.co`, and the Elasticsearch templates use example addresses: change the URLs to your own.
 
 | Template                                  | What the job does                                                                 | See                                                                        |
 |-------------------------------------------|-----------------------------------------------------------------------------------|----------------------------------------------------------------------------|
@@ -140,6 +140,9 @@ saved job and drops your changes. **Cancel** keeps your page, so you can copy wh
 | **Conditional Kibana Dashboard Snapshot** | Takes a snapshot only when the query hits match                                   | [Kibana Conditional Report](../basic-examples/kibana-conditional-report.md) |
 | **Kibana Anomaly Detection**              | Sends an alert when the number of Discover results changes                        | [Kibana Anomaly Alert](../advanced-examples/kibana-anomaly-alert.md)       |
 | **Kibana AI Triage**                      | Lets an AI provider rate the severity of the 5xx errors, and notifies from 7 of 10 | [AI providers](../administration/ai-providers.md#the-kibana-ai-triage-template) |
+| **ES\|QL Hybrid Error Spike**             | Counts errors with ES\|QL every 5 minutes. Opens Kibana only when there are errors | [Headless alerting templates](../advanced-examples/headless-alerting.md#esql-hybrid-error-spike) |
+| **Elasticsearch Cluster Health (Headless)** | Reads the cluster health every 5 minutes with no browser                          | [Headless alerting templates](../advanced-examples/headless-alerting.md#elasticsearch-cluster-health-headless) |
+| **ReadonlyREST Audit Anomaly AI Triage**  | Rates the denied requests of the audit index with an AI step                       | [Headless alerting templates](../advanced-examples/headless-alerting.md#readonlyrest-audit-anomaly-ai-triage) |
 
 All the templates except **Kibana Dashboard Snapshot** are advanced templates: the Free edition does not have them.
 

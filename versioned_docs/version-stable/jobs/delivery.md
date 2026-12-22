@@ -41,6 +41,10 @@ delivery yet. The job runs and makes reports. Nobody gets them.".
 | **Email (Mailgun)**   | Transactional email  | High volume, tracking          |
 | **Webhook**           | Integrations         | Custom payloads, any endpoint  |
 | **S3 storage**        | Archival, compliance | Historical records, versioning |
+| **PagerDuty**         | On-call paging       | Incidents that close on resolve |
+| **Microsoft Teams**   | Team channels        | Adaptive Cards, state badges   |
+| **Jira**              | Ticketing            | Issues, comments, transitions  |
+| **Alertmanager**      | Prometheus alerting  | Labels, resolve notices        |
 
 ### Reusability
 
@@ -112,6 +116,11 @@ before the upgrade to this version keep working for 90 days. A snooze or an unsu
 ends at the end of those 90 days, and the page tells the recipient. To make it permanent, the recipient uses the link
 in a newer report.
 
+From 0.20.3, a link names its job. A snooze or an unsubscribe applies to the job of the report it came from, also when two jobs
+send to the same delivery interface. A link from a mail sent before 0.20.3 names only the delivery interface.
+It works while one job uses that interface. When two or more jobs use it, the old link shows "This link does not
+work": the recipient uses the link in a newer report.
+
 ## Webhook delivery
 
 Webhooks connect Anaphora to any HTTP endpoint for custom integrations.
@@ -131,6 +140,11 @@ Webhooks connect Anaphora to any HTTP endpoint for custom integrations.
 | Chat platforms        | Create messages in collaboration tools |
 | Data pipelines        | Feed report data to analytics          |
 | Custom dashboards     | Update external status pages           |
+
+## Alert lifecycle
+
+A delivery can send only when an alert starts and when it ends, not at every run. Select **Track this delivery as an
+alert** in the delivery. See [Alert lifecycle](./alert-lifecycle.md).
 
 ## Multi-channel delivery
 
@@ -178,6 +192,8 @@ How a run applies the condition:
   The run does not count as sent, so it does not start the throttling period. The next report compares with the report
   before it (see [Values of the previous report](./composer.md#values-of-the-previous-report)).
 - A [withheld report](#withheld-reports) stays withheld on every delivery, whatever its condition gives.
+- A scheduled run inside a [maintenance window](../administration/maintenance-windows.md) that mutes reports sends
+  nothing. The Runs page shows **Skipped**.
 - A test send ignores the conditions and sends through every delivery. The log says what a run would do.
 
 To stop the whole run instead, use a **Break** in the capture, or the **Send the report only if…** box of the job.

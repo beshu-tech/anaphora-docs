@@ -191,8 +191,10 @@ with a message that says so. A saved job that has one stops at that step with th
 | **Capture snapshot** | Screenshot element to variable                 | Chart, panel, full page  |
 | **Calculate**        | Arithmetic on variables                        | `errors / total * 100`   |
 | **AI step**          | A model reads the captures and fills variables | Summarize a dashboard    |
+| **Query**            | Reads Elasticsearch or a JSON API with no browser | Error count, cluster status |
 
-The **AI step** opens in its own page: see [The AI step](./ai-step.md).
+The **AI step** opens in its own page: see [The AI step](./ai-step.md). The **Query** action also has its own page:
+see [Query step and headless alerting](./query-step.md).
 
 #### Process text and regular expressions
 
