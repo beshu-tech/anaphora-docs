@@ -17,6 +17,49 @@ All notable changes to Anaphora are documented here.
 
 ---
 
+## [0.20.3] - 2026-12-21: Query step, alert notices, maintenance windows and new delivery types
+
+This release adds features that change nothing until you use them, and security updates. It changes the database: a
+rollback needs the backup from before the upgrade. Before you upgrade, run `bash anaphora-upgrade.sh check 0.20.3` and
+read its `NOTE` lines. If you come from 0.20.1 or earlier, read 0.20.2 below too. See
+[After the upgrade from 0.20.2](./getting-started/upgrading.md#after-the-upgrade-from-0202).
+
+### What you need to do
+
+- **Does a script, a log shipper or a person read the log as text?** Each log line is now one JSON object. Set
+  `LOG_PRETTY=true` and restart for the text of before. See
+  [Environment variables](./getting-started/installation.md#environment-variables).
+- **Do two or more jobs send to the same delivery interface?** Snooze and unsubscribe links in mails sent before the
+  upgrade stop working for them. New reports carry new links. See
+  [The snooze and unsubscribe pages](./jobs/delivery.md#the-snooze-and-unsubscribe-pages).
+- **Is your host small?** `HEADLESS_WORKER_COUNT` (default 16) sets how many runs with no browser go at the same time.
+  Set it lower.
+
+### 🚨 Security
+
+- **Security updates in the image:** the web framework and the operating system packages. Nothing to do: upgrade.
+- **Snooze and unsubscribe links name their job.** A snooze or an unsubscribe applies to the job of the report only.
+
+### 🚀 New features
+
+- **The [Query step](./jobs/query-step.md)** reads Elasticsearch, ES|QL or an HTTP endpoint with no browser.
+- **[Alert notices](./jobs/alert-lifecycle.md):** a delivery can send one notice when its alert starts and one when it
+  ends.
+- **[Maintenance windows](./administration/maintenance-windows.md)** skip the scheduled runs of their jobs, or run them
+  and send nothing.
+- **New delivery types (PRO):** [PagerDuty](./delivery-interfaces/pagerduty.md),
+  [Microsoft Teams](./delivery-interfaces/teams.md) (preview), [Jira](./delivery-interfaces/jira.md) and [Alertmanager](./delivery-interfaces/alertmanager.md).
+- **Three new templates** for Elasticsearch and ReadonlyREST audit checks.
+
+### 🧐 Enhancements
+
+- **Chromium 159.** The debug video of a run is an AV1 mp4 that Chrome writes.
+- **A restart during a delivery keeps the run.** It shows in the Runs list with a delivery issue and is not sent twice.
+- **Quiet runs can be compacted.** A job can keep only the newest of its quiet scheduled runs.
+- **The certificate switch of a secret** is now named "Allow unverified certificates and http". It works as before.
+
+---
+
 ## [0.20.2] - 2026-12-02: Stricter sign-in checks and safer stored secrets
 
 This release has Authfish 1.0.266, the sign-in service inside Anaphora. It makes SAML and OIDC sign-in stricter and

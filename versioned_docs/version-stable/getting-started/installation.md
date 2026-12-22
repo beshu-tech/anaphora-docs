@@ -38,6 +38,8 @@ Then open [http://localhost:3000](http://localhost:3000) in your browser and log
 | `ANAPHORA_TAG`      | The image version that `docker-compose.yaml` runs. The upgrade script sets it in `.env`.      | No          | `latest`                           |
 | `DEBUG`             | Enable debug logging                                                                         | No          | `false`                            |
 | `WORKER_COUNT`      | How many captures run at the same time (browser instances)                                   | No          | `2`                                |
+| `HEADLESS_WORKER_COUNT` | How many runs whose first step opens no page (a Query step, a calculation) run at the same time. One space takes at most half. A later step that opens a page also takes a `WORKER_COUNT` slot. | No | `16` |
+| `LOG_PRETTY` | Set to `true` to write the log as coloured text. By default each log line is one JSON object. | No | `false` |
 | `SKIP_NOTIFIER`     | Set to `true` to send no report, mail or webhook. Each delivery is recorded as skipped: the run shows Skipped, not Success, a skipped delivery does not start the job's throttle window, and `prev` and `delta` in templates stay empty because no run counts as sent. | No        | `false`                            |
 | `REPORT_ALLOWED_HOSTS` | Host names, separated by commas, that a report can load an image or a frame from although they have an internal address. See [Report images from internal hosts](#report-images-from-internal-hosts). | No | `intranet.example.com` |
 | `REQUIRE_EXISTING_DATABASE` | Set to `true` to stop the start when the database file is missing. See [Backup](../administration/backup.md#the-copy-from-before-an-import). | No | `true` |

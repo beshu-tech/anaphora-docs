@@ -18,6 +18,7 @@ A Space is an isolated container that holds:
 - Jobs and schedules
 - Generated reports and run history
 - Delivery interface configurations
+- [Maintenance windows](./maintenance-windows.md)
 - AI provider configurations
 - User assignments and permissions
 

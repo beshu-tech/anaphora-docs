@@ -40,7 +40,8 @@
         "advanced-examples/mixed-sources-report",
         "advanced-examples/kibana-anomaly-alert",
         "advanced-examples/ai-news-collation",
-        "advanced-examples/ai-triage"
+        "advanced-examples/ai-triage",
+        "advanced-examples/headless-alerting"
       ]
     },
     {
@@ -53,9 +54,11 @@
       "items": [
         "jobs/general",
         "jobs/capture",
+        "jobs/query-step",
         "jobs/ai-step",
         "jobs/composer",
-        "jobs/delivery"
+        "jobs/delivery",
+        "jobs/alert-lifecycle"
       ]
     },
     {
@@ -70,7 +73,11 @@
         "delivery-interfaces/mailgun",
         "delivery-interfaces/slack",
         "delivery-interfaces/s3",
-        "delivery-interfaces/webhook"
+        "delivery-interfaces/webhook",
+        "delivery-interfaces/pagerduty",
+        "delivery-interfaces/teams",
+        "delivery-interfaces/jira",
+        "delivery-interfaces/alertmanager"
       ]
     },
     {
@@ -96,6 +103,7 @@
           ]
         },
         "administration/spaces",
+        "administration/maintenance-windows",
         "administration/ai-providers",
         "administration/agent-api",
         "administration/self-monitoring",

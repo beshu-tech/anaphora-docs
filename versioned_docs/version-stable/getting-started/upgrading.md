@@ -183,6 +183,27 @@ The notes are also in the app, so you can read them after the upgrade. They do n
 
 The start log has the same notes, one line each, marked `[compat-scan]`.
 
+## After the upgrade from 0.20.2
+
+Version 0.20.3 changes the database again. Five migrations add four columns and three tables: for maintenance
+windows, alert notices, quiet runs, runs that a restart cut during a delivery, and the job of each snooze. A rollback
+needs the backup that `apply` makes. Run `anaphora-upgrade.sh check` first, and read its notes. If you come from
+0.20.1 or earlier, read [After the upgrade from 0.20.1](#after-the-upgrade-from-0201) too.
+
+1. **Logs are JSON lines.** Each log line is now one JSON object. A log collector that parses JSON needs nothing. If
+   a script, a log shipper or a person reads the log as text, set `LOG_PRETTY=true` and restart. See
+   [Environment variables](./installation.md#environment-variables).
+2. **Some old snooze and unsubscribe links stop working.** A link in a mail sent before the upgrade works while one
+   job uses its delivery interface. When two or more jobs use the same interface, it shows "This link does not
+   work". Each new report carries a new link. See [The snooze and unsubscribe pages](../jobs/delivery.md#the-snooze-and-unsubscribe-pages).
+3. **Runs with no browser have their own limit.** `HEADLESS_WORKER_COUNT` (default 16) sets how many such runs go at
+   the same time. Set it lower on a small host.
+4. **New features are off until you use them.** [Maintenance windows](../administration/maintenance-windows.md),
+   the [Query step](../jobs/query-step.md), [alert notices](../jobs/alert-lifecycle.md) and the PagerDuty, Microsoft
+   Teams, Jira and Alertmanager delivery types change nothing for a job that does not use them.
+5. **Security updates.** The image has fixes in the web framework and in the operating system packages. Nothing to
+   do: upgrade.
+
 ## After the upgrade from 0.20.1
 
 Version 0.20.2 changes the database again. It adds a column for the cookie prefix of the sign-in service and a table
